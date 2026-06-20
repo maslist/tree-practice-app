@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>樹形図 練習アプリ 完成版</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#f5f7fb;color:#222}header{background:#243b6b;color:#fff;padding:16px;text-align:center}h1{margin:0;font-size:22px}main{max-width:1000px;margin:0 auto;padding:16px}.card{background:#fff;border-radius:16px;padding:16px;margin-bottom:16px;box-shadow:0 3px 12px rgba(0,0,0,.08)}.problem-title{font-size:18px;font-weight:800;margin:8px 0;line-height:1.55}.small{color:#666;font-size:14px;line-height:1.6}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.badge{display:inline-block;background:#eef3ff;border:1px solid #cbd8ff;padding:4px 8px;border-radius:999px;font-size:13px;font-weight:700}.quiz-box{border:2px solid #e3e6ef;border-radius:14px;padding:14px;background:#fbfcff}.step-title{font-weight:900;font-size:18px;margin-bottom:8px}input[type=number]{width:90px;padding:10px;border:2px solid #cbd3e0;border-radius:10px;font-size:18px;font-weight:800;text-align:center}button{border:none;border-radius:10px;padding:11px 16px;font-weight:800;cursor:pointer;background:#243b6b;color:white;font-size:15px}button.secondary{background:#666}button.good{background:#1e9b50}button:disabled{background:#aaa;cursor:not-allowed}.result{font-weight:800;font-size:17px;margin-top:12px;line-height:1.6}.tree-wrap{overflow-x:auto;border:1px solid #e3e6ef;border-radius:14px;background:#fbfcff;padding:8px;margin-top:10px}svg{min-width:900px;width:100%;height:auto;display:block}.branch{stroke:#8c98ad;stroke-width:4;fill:none;stroke-linecap:round}.node-rect{fill:#eef3ff;stroke:#cbd8ff;stroke-width:2;rx:12}.start-rect{fill:#fff3d7;stroke:#ffd36c;stroke-width:2;rx:12}.slot-rect{fill:#fff;stroke:#8b94a7;stroke-width:3;stroke-dasharray:8 5;rx:12;cursor:pointer}.slot-rect.filled{stroke:#243b6b;fill:#fff;stroke-dasharray:0}.slot-rect.locked{stroke:#cbd8ff;fill:#f7f9ff;stroke-dasharray:0}.node-text{font-size:18px;font-weight:800;text-anchor:middle;dominant-baseline:middle;pointer-events:none}.hint-text{font-size:12px;fill:#6b7280;text-anchor:middle;dominant-baseline:middle;pointer-events:none}.slot-group{cursor:pointer}.chips{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}.chip{padding:10px 16px;border-radius:999px;border:2px solid #243b6b;background:#fff;color:#243b6b;font-weight:800;cursor:grab;user-select:none;min-width:52px;text-align:center}.chip.selected{background:#243b6b;color:#fff}.explanation{display:none;background:#f7f7f7;border-left:5px solid #243b6b;padding:12px;margin-top:12px;border-radius:8px;line-height:1.7}.hidden{display:none}.notice{background:#fff8df;border:1px solid #f1d37a;border-radius:12px;padding:10px;margin-top:10px;font-weight:700;color:#6b5200}.hintBox{display:none;background:#eef7ff;border-left:5px solid #2d6cdf;border-radius:10px;padding:10px;margin-top:10px;line-height:1.6;font-weight:700;color:#163f7a}.currentBox{background:#edfdf4;border:1px solid #89d5a5;border-radius:12px;padding:10px;margin-top:10px;font-weight:800;color:#12602f}.current-dot{fill:#ff8a00;stroke:#fff;stroke-width:4}.current-ring{fill:none;stroke:#ff8a00;stroke-width:4;stroke-dasharray:6 5}.current-label{font-size:14px;fill:#ff8a00;font-weight:900;text-anchor:middle}.branch-focus{stroke:#ff8a00;stroke-width:6;fill:none;stroke-linecap:round}.progress{font-weight:900;color:#243b6b;margin-top:6px}.layer-label-bg{fill:#fff;stroke:#cbd8ff;stroke-width:2;rx:12}.layer-label-bg.active{fill:#fff3d7;stroke:#ff8a00;stroke-width:3}.layer-title{font-size:15px;font-weight:900;text-anchor:middle;dominant-baseline:middle;fill:#243b6b}.layer-title.active{fill:#c45a00}.layer-caption{font-size:12px;font-weight:800;text-anchor:middle;dominant-baseline:middle;fill:#666}.active-column{fill:#fff8df;stroke:#ff8a00;stroke-width:2;stroke-dasharray:8 5;rx:18}.arrow-note{font-size:13px;font-weight:900;fill:#ff8a00;text-anchor:middle}.selectWrap{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.selectWrap select{padding:10px;border-radius:10px;border:2px solid #cbd3e0;font-weight:800;background:white}.finalInput{width:120px!important}.summary{background:#edfdf4;border-left:5px solid #1e9b50;padding:12px;border-radius:10px;margin-top:10px;line-height:1.7;font-weight:800}@media(max-width:640px){main{padding:10px}h1{font-size:19px}.card{padding:12px}svg{min-width:820px}.chip{padding:9px 14px}}
+</style>
+</head>
+<body>
+<header><h1>樹形図 練習アプリ 完成版</h1></header>
+<main>
+<section class="card"><div class="row" style="justify-content:space-between"><div><span class="badge" id="qBadge"></span><div class="problem-title" id="questionText"></div><div class="small" id="guideText"></div></div><div><div class="small" id="scoreText"></div><div class="selectWrap"><span class="small">問題選択</span><select id="problemSelect" onchange="jumpQuestion()"></select></div></div></div></section>
+<section class="card" id="stepCard"><div class="quiz-box" id="quizBox"></div></section>
+<section class="card hidden" id="choiceCard"><div class="step-title" id="choiceTitle"></div><div class="small" id="choiceGuide"></div><div class="chips" id="chips"></div><div class="row" style="margin-top:12px"><button onclick="checkCurrentPlacement()">配置を確認</button><button class="secondary" onclick="clearCurrentSlots()">入れ直す</button></div><div class="result" id="placeResult"></div></section>
+<section class="card"><div class="step-title">樹形図</div><div class="small">上部に「今の階層で何を選んでいるか」を表示し、操作中の階層を黄色で強調します。枝が多い問題ではマスを自動で小さくして重なりを防ぎます。</div><div class="tree-wrap"><svg id="treeSvg" viewBox="0 0 920 580"></svg></div></section>
+<section class="card hidden" id="finalCard"><div class="step-title">最後の確認</div><div class="result" id="slotResult"></div><div class="explanation" id="explanation"></div></section>
+<section class="card"><div class="row"><button onclick="nextQuestion()">次の問題</button><button class="secondary" onclick="resetQuestion()">この問題をやり直す</button></div></section>
+</main>
+<script>
+function makeOrdered(title, items, firstName, secondName, objectName, sameUse=false){
+ const second={}; items.forEach(a=>second[a]=sameUse?[...items]:items.filter(x=>x!==a));
+ const n1=items.length, n2=sameUse?items.length:items.length-1;
+ return {kind:'ordered', firstName:firstName, secondName:secondName, q:`${items.join('・')}があります。${firstName}を1つ選び、次に${secondName}を1つ選んで、${objectName}を作ります。${sameUse?'同じものをもう一度使ってもよいです。':'同じものは2回使いません。'}全部で何通りありますか？`, rule:`${items[0]}→${items[1]} と ${items[1]}→${items[0]} は、同じとして考えますか？`, ruleChoices:['同じ','違う'], ruleAnswer:'違う', ruleExplain:`今回は「${firstName}」と「${secondName}」の場所や役割が違います。入れ替えると別のものになります。`, first:items, second, answer:n1*n2, ex:`最初は${n1}通りです。次は${sameUse?n2:`1つ使った後なので残り${n2}`}通りです。だから ${n1}×${n2}=${n1*n2} 通りです。`};
+}
+function makeUnordered(title, items, pickName, objectName){
+ const second={}; items.forEach((a,i)=>second[a]=items.slice(i+1));
+ const ans=items.length*(items.length-1)/2;
+ return {kind:'unordered', firstName:'1つ目に選ぶもの', secondName:'次に選ぶもの', q:`${items.join('・')}があります。この中から異なる2つを選んで、${objectName}を作ります。選ぶ順番は考えません。全部で何通りありますか？`, rule:`${items[0]}・${items[1]} と ${items[1]}・${items[0]} は、同じ組として考えますか？`, ruleChoices:['同じ','違う'], ruleAnswer:'同じ', ruleExplain:`今回は2つを選ぶだけで、場所や役割の違いはありません。順番を入れ替えても同じ組です。`, first:items, second, answer:ans, ex:`順番を考えないので、同じ組を2回数えないようにします。上から順に枝を減らすと、右端の数は ${ans} 個です。`};
+}
+const baseProblems=[
+ makeOrdered('色旗',['赤','青','黄'],'左の色','右の色','横に並んだ2色の旗',false),
+ makeUnordered('色組',['赤','青','黄'],'2色','2色の組'),
+ makeOrdered('代表',['A','B','C','D'],'代表','副代表','係の組み合わせ',false),
+ makeUnordered('ペア',['A','B','C','D'],'2人','ペア'),
+ makeOrdered('二けた',['1','2','3'],'十の位','一の位','2けたの数',false),
+ makeOrdered('暗証番号',['1','2','3'],'1けた目','2けた目','2けたの番号',true),
+];
+const orderedSets=[
+ [['赤','青','黄'],'左の色','右の色','2色の旗',false], [['白','黒','金'],'上の色','下の色','上下2色のカード',false], [['A','B','C'],'1番目','2番目','並び',false], [['犬','猫','鳥'],'先に見る動物','次に見る動物','見学順',false], [['東京','大阪','京都'],'出発地','到着地','移動の組',false], [['月','火','水','木'],'1日目の当番','2日目の当番','当番表',false], [['算数','国語','理科'],'1時間目','2時間目','時間割',false], [['カレー','ラーメン','そば'],'昼食','夕食','食事の選び方',false], [['1','2','3','4'],'十の位','一の位','2けたの数',false], [['赤','青','黄','緑'],'左の色','右の色','2色の旗',false],
+ [['0','1','2'],'1けた目','2けた目','暗証番号',true], [['赤','青','黄'],'1回目に出す色','2回目に出す色','カードの出し方',true], [['表','裏'],'1回目','2回目','コインの出方',true], [['グー','チョキ','パー'],'1人目','2人目','じゃんけんの出し方',true], [['A','B','C','D'],'1番目','2番目','並び',false], [['北','南','東','西'],'先に行く場所','次に行く場所','行き方',false], [['春','夏','秋'],'前半の絵','後半の絵','絵カード',false], [['りんご','みかん','バナナ'],'1個目','2個目','果物の並び',false], [['赤','白','青'],'上段','下段','2段の旗',false], [['小','中','大'],'1つ目','2つ目','箱の並べ方',false]
+];
+const unorderedSets=[
+ [['赤','青','黄'],'2色','色の組'], [['A','B','C'],'2人','ペア'], [['りんご','みかん','バナナ'],'2つ','果物セット'], [['犬','猫','鳥'],'2匹','動物ペア'], [['東京','大阪','京都'],'2都市','旅行先セット'], [['算数','国語','理科'],'2科目','勉強セット'], [['赤','青','黄','緑'],'2色','色の組'], [['A','B','C','D'],'2人','ペア'], [['1','2','3','4'],'2枚','数字カードの組'], [['春','夏','秋','冬'],'2つ','季節の組'], [['カレー','ラーメン','そば','うどん'],'2品','メニューセット'], [['野球','サッカー','水泳','陸上'],'2つ','クラブ見学の組'], [['白','黒','金','銀'],'2色','色の組'], [['月','火','水','木'],'2日','練習日の組'], [['北','南','東','西'],'2方向','方向の組']
+];
+const problems=[];
+baseProblems.forEach(x=>problems.push(x));
+for(let i=0;i<5;i++){orderedSets.forEach(s=>problems.push(makeOrdered('',...s))); unorderedSets.forEach(s=>problems.push(makeUnordered('',...s)));}
+problems.length=100;
+let idx=0,score=0,stage='ruleCheck',selected=null,filled={},currentFirstIndex=0,attempts={};
+const svg=document.getElementById('treeSvg');
+function p(){return problems[idx]}
+function firstVal(){return p().first[currentFirstIndex]}
+function init(){stage='ruleCheck';selected=null;filled={};currentFirstIndex=0;attempts={};document.getElementById('choiceCard').classList.add('hidden');document.getElementById('finalCard').classList.add('hidden');document.getElementById('placeResult').textContent='';document.getElementById('slotResult').textContent='';document.getElementById('explanation').style.display='none';document.getElementById('qBadge').textContent=`問題 ${idx+1} / ${problems.length}`;document.getElementById('questionText').textContent=p().q;document.getElementById('scoreText').textContent=`正解 ${score}問`;document.getElementById('guideText').textContent='問題文を読んで、まず「順番を考えるか」を判断しましょう。';document.getElementById('problemSelect').value=idx;renderQuiz();renderTree();}
+function setupSelect(){const sel=document.getElementById('problemSelect');sel.innerHTML=problems.map((_,i)=>`<option value="${i}">問題${i+1}</option>`).join('')}
+function renderQuiz(){const box=document.getElementById('quizBox');
+ if(stage==='ruleCheck'){box.innerHTML=`<div class="step-title">① 問題文の意味を確認</div><div class="small">枝を書く前に、「順番を考える問題」か「順番を考えない問題」かを判断します。</div><div class="currentBox">現在地点：まだ樹形図は書きません。まず問題のルールを読み取ります。</div><div style="font-weight:900;margin-top:12px">${p().rule}</div><div class="hintBox" id="hintBox"></div><div class="row" style="margin-top:12px">${p().ruleChoices.map(c=>`<button onclick="checkRule('${c}')">${c}</button>`).join('')}</div><div class="result" id="stepResult"></div>`;}
+ else if(stage==='firstLayer'){const opts=layerOptions(1);box.innerHTML=`<div class="step-title">② 1階層目では何を選びますか？</div><div class="small">枝の数を考える前に、まず「この枝で何を選ぶのか」を決めます。</div><div class="currentBox">現在地点：スタート地点です。まだ何も選んでいません。</div><div class="hintBox" id="hintBox"></div><div class="row" style="margin-top:12px">${opts.map(o=>`<button onclick="checkLayer(1,'${o}')">${o}</button>`).join('')}</div><div class="result" id="stepResult"></div>`;}
+ else if(stage==='firstCount'){box.innerHTML=`<div class="step-title">③ 「${p().firstName}」の枝は何本？</div><div class="small">1階層目では <b>${p().firstName}</b> を選びます。選べるものが何個あるかを数えます。</div><div class="currentBox">現在地点：スタート地点です。ここから「${p().firstName}」を選びます。</div><div class="hintBox" id="hintBox"></div><div class="row" style="margin-top:12px"><label><b>${p().firstName}の枝</b>：<input id="firstInput" type="number" min="0"> 本</label><button onclick="checkFirstCount()">答えて枝を書く</button></div><div class="result" id="stepResult"></div>`;}
+ else if(stage==='placeFirst'){box.innerHTML=`<div class="step-title">③ 一つ目の枝に名前を入れる</div><div class="small">下のカードを、一つ目の枝の□へドラッグして配置します。</div><div class="currentBox">現在地点：スタートから直接出る枝に名前を入れます。</div><div class="notice">配置できたら「配置を確認」を押してください。</div><div class="hintBox" id="hintBox"></div>`;}
+ else if(stage==='secondLayer'){const a=firstVal();const opts=layerOptions(2);box.innerHTML=`<div class="step-title">④ 「${a}」の次は何を選びますか？</div><div class="small">2階層目の枝の数を考える前に、「${a}」の次に何を選んでいるのかを確認します。</div><div class="progress">${currentFirstIndex+1}本目 / ${p().first.length}本中</div><div class="currentBox">現在地点：「${a}」を選んだ後です。</div><div class="hintBox" id="hintBox"></div><div class="row" style="margin-top:12px">${opts.map(o=>`<button onclick="checkLayer(2,'${o}')">${o}</button>`).join('')}</div><div class="result" id="stepResult"></div>`;}
+ else if(stage==='secondCount'){const a=firstVal();box.innerHTML=`<div class="step-title">⑤ 「${a}」の次の「${p().secondName}」は何本？</div><div class="small">一番上の枝から順番に考えます。今は <b>${a}</b> を選んだ後に、<b>${p().secondName}</b> を選びます。</div><div class="progress">${currentFirstIndex+1}本目 / ${p().first.length}本中</div><div class="currentBox">現在地点：「${a}」を選んだ後です。ここから「${p().secondName}」として選べるものを考えます。</div><div class="hintBox" id="hintBox"></div><div class="row" style="margin-top:12px"><label><b>「${a}」の次の${p().secondName}</b>：<input id="secondInput" type="number" min="0"> 本</label><button onclick="checkSecondCount()">答えて枝を書く</button></div><div class="result" id="stepResult"></div>`;}
+ else if(stage==='placeSecond'){const a=firstVal();box.innerHTML=`<div class="step-title">⑤ 「${a}」の次の枝に名前を入れる</div><div class="small">今は <b>${a}</b> の枝だけを考えます。枝先に、次に選べるものを配置しましょう。</div><div class="progress">${currentFirstIndex+1}本目 / ${p().first.length}本中</div><div class="currentBox">現在地点：「${a}」を選んだ後です。</div><div class="hintBox" id="hintBox"></div>`;}
+ else if(stage==='finalQuestion'){box.innerHTML=`<div class="step-title">⑥ 最後に、全部で何通り？</div><div class="small">樹形図の一番右端にある「できあがり」の数を数えます。</div><div class="currentBox">現在地点：樹形図の右端です。右端の□の数が答えになります。</div><div class="hintBox" id="hintBox"></div><div class="row" style="margin-top:12px"><label><b>全部で</b> <input id="finalInput" class="finalInput" type="number" min="0"> 通り</label><button onclick="checkFinalAnswer()">答えを確認</button></div><div class="result" id="stepResult"></div>`;}
+ else{box.innerHTML=`<div class="step-title">完成</div><div class="small">よく最後まで考えました。</div>`;}}
+function showHint(msg){const h=document.getElementById('hintBox');if(h){h.textContent='ヒント：'+msg;h.style.display='block';}}
+function setResult(text,color='#1e9b50'){const r=document.getElementById('stepResult'); if(r){r.innerHTML=text;r.style.color=color;}}
+
+function layerOptions(level){
+ const correct = level===1 ? p().firstName : p().secondName;
+ let wrongs = level===1 ? [p().secondName,'答えの数','全部の通り数'] : [p().firstName,'最初に選んだもの','全部の通り数'];
+ const arr=[correct,...wrongs.filter(x=>x!==correct)];
+ return [...new Set(arr)].slice(0,4);
+}
+function checkLayer(level, choice){
+ const correct = level===1 ? p().firstName : p().secondName;
+ if(choice===correct){
+  setResult(level===1 ? `いいですね！1階層目では「${correct}」を選ぶと分かりました。` : `その通りです！この地点からは「${correct}」を選びます。`,'#1e9b50');
+  setTimeout(()=>{stage=level===1?'firstCount':'secondCount';renderQuiz();renderTree();document.getElementById('guideText').textContent=level===1?`では「${correct}」として選べるものの数を考えましょう。`:`では「${firstVal()}」の次に選べる「${correct}」の数を考えましょう。`;},450);
+ }else{
+  const key='layer'+level+(level===2?firstVal():''); attempts[key]=(attempts[key]||0)+1;
+  setResult('惜しいです。問題文の中で、この段階にあたる言葉を探しましょう。','#d74b4b');
+  showHint(attempts[key]===1 ? (level===1?'スタートから最初に決めるものは何かを考えます。':'今選んだものの「次に」決めるものは何かを考えます。') : `この階層では「${correct}」を選んでいます。`);
+ }
+}
+
+function checkRule(choice){if(choice===p().ruleAnswer){setResult('すばらしいです！問題文の意味を正しく読み取れました。','#1e9b50');setTimeout(()=>{stage='firstLayer';renderQuiz();renderTree();document.getElementById('guideText').textContent='次に、1階層目で何を選んでいるのかを確認しましょう。';},450);}else{attempts.rule=(attempts.rule||0)+1;setResult('惜しいです。もう一度、問題文の意味を確認しましょう。','#d74b4b');showHint(attempts.rule===1?'「順番」や「場所」や「役割」が変わると別のものになるかを考えます。':'今回は、'+p().ruleExplain);}}
+function checkFirstCount(){const v=Number(document.getElementById('firstInput').value);if(v===p().first.length){setResult('いいですね！一つ目の枝の数を正しく考えられました。','#1e9b50');stage='placeFirst';renderTree();renderQuiz();showChoice('first');document.getElementById('guideText').textContent='一つ目の枝が描けました。次は、枝に入るものを配置しましょう。';}else{attempts.first=(attempts.first||0)+1;setResult('もう一度考えましょう。','#d74b4b');showHint(attempts.first===1?'問題文に出てくる、最初に選べるものを数えてみましょう。':'最初に選べるものは「'+p().first.join('・')+'」です。');}}
+function checkSecondCount(){const a=firstVal();const correct=p().second[a].length;const v=Number(document.getElementById('secondInput').value);if(v===correct){setResult(`すばらしいです！「${a}」の次に進める枝の数が分かりました。`,'#1e9b50'); if(correct===0){setTimeout(()=>advanceAfterSecond(),550);return;} stage='placeSecond';renderTree();renderQuiz();showChoice('second');document.getElementById('guideText').textContent=`「${a}」から出る二つ目の枝が描けました。枝先に入るものを配置しましょう。`;}else{const key='second'+a;attempts[key]=(attempts[key]||0)+1;setResult('もう一度考えましょう。','#d74b4b');showHint(attempts[key]===1?`今いる地点は「${a}」を選んだ後です。使えないもの・もう数えた組がないか確認しましょう。`:`「${a}」の後に選べるのは「${p().second[a].join('・')||'ありません'}」です。`);}}
+function positions(){const first=p().first; const yStart=300, x0=80,x1=290,x2=620; const yTop=105, yBottom=535; const gap=(yBottom-yTop)/(first.length-1||1); return {yStart,x0,x1,x2,gap,yTop,yBottom};}
+function layoutSettings(){
+ const first=p().first;
+ const maxSecond=Math.max(0,...first.map(a=>p().second[a].length));
+ const compact = ['finalQuestion','complete'].includes(stage) || first.length>=4 || maxSecond>=3;
+ return {
+   compact,
+   firstW: compact?96:120,
+   firstH: compact?40:48,
+   secondW: compact?76:120,
+   secondH: compact?32:48,
+   secondFont: compact?13:18,
+   labelOffset: compact?30:42,
+   ringR: compact?44:68
+ };
+}
+function renderTree(){
+ svg.innerHTML='';
+ const first=p().first;
+ const {yStart,x0,x1,x2,gap,yTop,yBottom}=positions();
+ const layout=layoutSettings();
+ svg.setAttribute('viewBox','0 0 920 620');
+ const layer1Active = ['firstLayer','firstCount','placeFirst'].includes(stage);
+ const layer2Active = ['secondLayer','secondCount','placeSecond'].includes(stage);
+ const finalActive = ['finalQuestion','complete'].includes(stage);
+ addLayerLabel(x0,35,'スタート','まだ選んでいない',stage==='ruleCheck');
+ addLayerLabel(x1,35,'1階層目', p().firstName || '最初に選ぶもの', layer1Active);
+ addLayerLabel(x2,35,'2階層目', p().secondName || '次に選ぶもの', layer2Active);
+ if(finalActive){ addLayerLabel(780,35,'答え','右端を数える',stage==='finalQuestion'); }
+ if(layer1Active) addColumnHighlight(x1,85,500);
+ if(layer2Active) addColumnHighlight(x2,85,500);
+ addNode(x0,yStart,'スタート','start');
+ if(stage==='firstCount'||stage==='firstLayer'||stage==='ruleCheck'){
+   addCurrent(x0,yStart, stage==='ruleCheck'?'問題文を読む':'ここから考える');
+ }
+ const showFirst = !(stage==='firstCount'||stage==='ruleCheck'||stage==='firstLayer');
+ if(showFirst){
+   first.forEach((a,i)=>{
+     const y= first.length===1?yStart:yTop+i*gap;
+     const current = (stage==='secondCount'||stage==='secondLayer'||stage==='placeSecond') && i===currentFirstIndex;
+     addLine(x0+60,yStart,x1-60,y,(stage==='placeFirst'||current)?'focus':'');
+     addSlot(`f-${a}`,x1,y,filled[`f-${a}`]||'',a,stage==='placeFirst',false, layout.firstW, layout.firstH, layout.compact?15:18);
+     addMiniLabel(x1,y+42,`${p().firstName}を選ぶ`);
+     if(stage==='placeFirst')addCurrent(x1,y,`${p().firstName}を配置`);
+     if((stage==='secondCount'||stage==='secondLayer') && current){
+       addCurrent(x1,y,`今ここ：${a}`);
+       addArrowNote(x1+135,y-18,`次は「${p().secondName}」`);
+     }
+     const shouldShowSecond = (i < currentFirstIndex) || (i===currentFirstIndex && stage==='placeSecond') || stage==='finalQuestion' || stage==='complete';
+     if(shouldShowSecond){
+       const secs=p().second[a];
+       const maxSecond=Math.max(1,...first.map(v=>p().second[v].length));
+       const safeGap = maxSecond>1 ? (gap-layout.secondH-12)/(maxSecond-1) : 70;
+       const sgap = layout.compact ? Math.max(layout.secondH+8, Math.min(56, safeGap)) : 70;
+       if(secs.length===0){ if(stage==='finalQuestion'||stage==='complete'||i<currentFirstIndex){ addNoBranch(x2, y, 'ここから先はなし'); } }
+       const base=y-(secs.length-1)*sgap/2;
+       secs.forEach((b,j)=>{
+         const y2=base+j*sgap;
+         addLine(x1+60,y,x2-60,y2,(i===currentFirstIndex && stage==='placeSecond')?'focus':'');
+         addSlot(`s-${a}-${b}`,x2,y2,filled[`s-${a}-${b}`]||'',b,(i===currentFirstIndex && stage==='placeSecond'),false, layout.secondW, layout.secondH, layout.secondFont);
+         if(!layout.compact || stage==='placeSecond') addMiniLabel(x2,y2+layout.labelOffset,`${p().secondName}を選ぶ`);
+         if(i===currentFirstIndex && stage==='placeSecond')addCurrent(x2,y2,`${p().secondName}を配置`);
+       });
+     }
+   });
+ }
+}
+function addLayerLabel(x,y,title,caption,active){
+ const g=document.createElementNS('http://www.w3.org/2000/svg','g');
+ const r=document.createElementNS('http://www.w3.org/2000/svg','rect');
+ r.setAttribute('x',x-82);r.setAttribute('y',y-26);r.setAttribute('width',164);r.setAttribute('height',52);r.setAttribute('rx',12);
+ r.setAttribute('class','layer-label-bg'+(active?' active':''));g.appendChild(r);
+ const t=document.createElementNS('http://www.w3.org/2000/svg','text');t.setAttribute('x',x);t.setAttribute('y',y-7);t.setAttribute('class','layer-title'+(active?' active':''));t.textContent=title;g.appendChild(t);
+ const c=document.createElementNS('http://www.w3.org/2000/svg','text');c.setAttribute('x',x);c.setAttribute('y',y+13);c.setAttribute('class','layer-caption');c.textContent=caption;g.appendChild(c);
+ svg.appendChild(g);
+}
+function addColumnHighlight(x,y,h){
+ const r=document.createElementNS('http://www.w3.org/2000/svg','rect');
+ r.setAttribute('x',x-92);r.setAttribute('y',y-8);r.setAttribute('width',184);r.setAttribute('height',h);r.setAttribute('rx',18);r.setAttribute('class','active-column');
+ svg.appendChild(r);
+}
+function addMiniLabel(x,y,text){
+ const t=document.createElementNS('http://www.w3.org/2000/svg','text');
+ t.setAttribute('x',x);t.setAttribute('y',y);t.setAttribute('class','hint-text');t.textContent=text;svg.appendChild(t);
+}
+function addArrowNote(x,y,text){
+ const t=document.createElementNS('http://www.w3.org/2000/svg','text');
+ t.setAttribute('x',x);t.setAttribute('y',y);t.setAttribute('class','arrow-note');t.textContent=text;svg.appendChild(t);
+}
+function addLine(xa,ya,xb,yb,cls){const l=document.createElementNS('http://www.w3.org/2000/svg','line');l.setAttribute('x1',xa);l.setAttribute('y1',ya);l.setAttribute('x2',xb);l.setAttribute('y2',yb);l.setAttribute('class',cls==='focus'?'branch-focus':'branch');svg.appendChild(l)}
+function addCurrent(x,y,label){const compact=layoutSettings().compact;const rRing=compact?44:68;const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('cx',x);c.setAttribute('cy',y-(compact?28:38));c.setAttribute('r',compact?8:10);c.setAttribute('class','current-dot');svg.appendChild(c);const ring=document.createElementNS('http://www.w3.org/2000/svg','circle');ring.setAttribute('cx',x);ring.setAttribute('cy',y);ring.setAttribute('r',rRing);ring.setAttribute('class','current-ring');svg.appendChild(ring);const t=document.createElementNS('http://www.w3.org/2000/svg','text');t.setAttribute('x',x);t.setAttribute('y',y-(compact?42:56));t.setAttribute('class','current-label');t.textContent=label;svg.appendChild(t)}
+function addNode(x,y,text,type){const r=document.createElementNS('http://www.w3.org/2000/svg','rect');r.setAttribute('x',x-60);r.setAttribute('y',y-24);r.setAttribute('width',120);r.setAttribute('height',48);r.setAttribute('rx',12);r.setAttribute('class',type==='start'?'start-rect':'node-rect');svg.appendChild(r);const t=document.createElementNS('http://www.w3.org/2000/svg','text');t.setAttribute('x',x);t.setAttribute('y',y);t.setAttribute('class','node-text');t.textContent=text;svg.appendChild(t)}
+function addNoBranch(x,y,text){const t=document.createElementNS('http://www.w3.org/2000/svg','text');t.setAttribute('x',x);t.setAttribute('y',y);t.setAttribute('class','hint-text');t.textContent=text;svg.appendChild(t)}
+function addSlot(id,x,y,text,correct,active,locked,w=120,h=48,fontSize=18){const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','slot-group');g.onclick=()=>place(id);g.addEventListener('dragover',e=>{if(active)e.preventDefault();});g.addEventListener('drop',e=>{if(active){e.preventDefault();selected=e.dataTransfer.getData('text/plain');place(id);}});const r=document.createElementNS('http://www.w3.org/2000/svg','rect');r.setAttribute('x',x-w/2);r.setAttribute('y',y-h/2);r.setAttribute('width',w);r.setAttribute('height',h);r.setAttribute('rx',Math.min(12,h/3));r.setAttribute('class','slot-rect'+(text?' filled':'')+(!active&&text?' locked':''));g.appendChild(r);const t=document.createElementNS('http://www.w3.org/2000/svg','text');t.setAttribute('x',x);t.setAttribute('y',y);t.setAttribute('class',text?'node-text':'hint-text');t.setAttribute('style','font-size:'+fontSize+'px');t.textContent=text||'ここ';g.appendChild(t);svg.appendChild(g)}
+function showChoice(kind){document.getElementById('choiceCard').classList.remove('hidden');document.getElementById('placeResult').textContent='';document.getElementById('choiceTitle').textContent=kind==='first'?'③ 一つ目の枝に配置':`⑤ 「${firstVal()}」の次の枝に配置`;document.getElementById('choiceGuide').textContent=kind==='first'?'カードをドラッグして、一つ目の枝の□に入れましょう。スマホは「カードをタップ→□をタップ」でもできます。':`今は「${firstVal()}」の先だけに配置します。`; const vals=[...new Set([...p().first,...Object.values(p().second).flat()])];document.getElementById('chips').innerHTML=vals.map(v=>`<div class="chip" draggable="true" onclick="selectChip('${v}')" ondragstart="drag(event,'${v}')">${v}</div>`).join('');}
+function selectChip(v){selected=v;document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('selected',c.textContent===v));}
+function drag(e,v){selected=v;e.dataTransfer.setData('text/plain',v)}
+function place(id){if(!selected)return;if(stage==='placeFirst' && !id.startsWith('f-'))return;if(stage==='placeSecond' && !id.startsWith(`s-${firstVal()}-`))return;filled[id]=selected;renderTree();showChoice(stage==='placeFirst'?'first':'second');selectChip(selected)}
+function clearCurrentSlots(){if(stage==='placeFirst')p().first.forEach(a=>delete filled[`f-${a}`]); if(stage==='placeSecond'){const a=firstVal();p().second[a].forEach(b=>delete filled[`s-${a}-${b}`]);}document.getElementById('placeResult').textContent='';renderTree();showChoice(stage==='placeFirst'?'first':'second')}
+function checkCurrentPlacement(){const r=document.getElementById('placeResult');let ok=true;if(stage==='placeFirst'){p().first.forEach(a=>{if(filled[`f-${a}`]!==a)ok=false;});if(ok){r.textContent='よくできました！一つ目の枝に正しく配置できました。';r.style.color='#1e9b50';stage='secondLayer';document.getElementById('choiceCard').classList.add('hidden');renderTree();renderQuiz();document.getElementById('guideText').textContent='次は、一番上の枝から順番に、2階層目で何を選ぶか確認します。';}else{attempts.placeFirst=(attempts.placeFirst||0)+1;r.textContent='まだ違うところがあります。';r.style.color='#d74b4b';showHint(attempts.placeFirst===1?'スタートから出る一つ目の枝には、最初に選べるものを1つずつ入れます。':'一つ目の枝は「'+p().first.join('・')+'」を1回ずつ使います。');}}
+ else if(stage==='placeSecond'){const a=firstVal();p().second[a].forEach(b=>{if(filled[`s-${a}-${b}`]!==b)ok=false;});if(ok){r.textContent=`すごいです！「${a}」の先の枝を正しく完成できました。`;r.style.color='#1e9b50';setTimeout(()=>advanceAfterSecond(),450);}else{const key='placeSecond'+a;attempts[key]=(attempts[key]||0)+1;r.textContent='まだ違うところがあります。';r.style.color='#d74b4b';showHint(attempts[key]===1?`現在地点は「${a}」を選んだ後です。`:`「${a}」の先には「${p().second[a].join('・')}」を1回ずつ入れましょう。`);}}}
+function advanceAfterSecond(){if(currentFirstIndex < p().first.length-1){currentFirstIndex++;stage='secondLayer';document.getElementById('choiceCard').classList.add('hidden');renderTree();renderQuiz();document.getElementById('guideText').textContent=`次は、上から${currentFirstIndex+1}本目の枝「${firstVal()}」について、2階層目で何を選ぶか確認します。`; }else{stage='finalQuestion';document.getElementById('choiceCard').classList.add('hidden');renderTree();renderQuiz();document.getElementById('guideText').textContent='樹形図が完成しました。最後に、全部で何通りか答えましょう。';}}
+function checkFinalAnswer(){const v=Number(document.getElementById('finalInput').value);if(v===p().answer){setResult('大正解です！最後までよく考えられました。','#1e9b50');showFinal(true);}else{attempts.final=(attempts.final||0)+1;setResult('惜しいです。樹形図を見て、もう一度数えてみましょう。','#d74b4b');showHint(attempts.final===1?'樹形図の一番右端の□の数を数えます。':'答えは、右端にできた完成パターンの数です。');}}
+function showFinal(){stage='complete';document.getElementById('finalCard').classList.remove('hidden');const r=document.getElementById('slotResult');r.innerHTML=`<div class="summary">よく最後までできました！全部で ${p().answer} 通りです。</div>`;score++;document.getElementById('scoreText').textContent=`正解 ${score}問`;document.getElementById('explanation').textContent=p().ex;document.getElementById('explanation').style.display='block';renderTree();}
+function nextQuestion(){idx=(idx+1)%problems.length;init()}
+function resetQuestion(){init()}
+function jumpQuestion(){idx=Number(document.getElementById('problemSelect').value);init()}
+setupSelect();init();
+</script>
+</body>
+</html>
